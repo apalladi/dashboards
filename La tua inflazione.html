@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La tua inflazione</title>
+<meta name="claude:search" content="Dashboard interattiva in italiano che calcola l’inflazione personale. Inserisci affitto o mutuo (con durata e tasso), bollette, km in auto, spesa e altre abitudini: la pagina pesa i tassi Istat per divisione di spesa sui tuoi consumi e li confronta con l’inflazione ufficiale, con un indicatore a semicerchio e barre per ogni voce.">
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--tx:#1c1917;--mut:#78716c;--bd:#e7e3dc;--ac:#ea580c;--ok:#16a34a;--bar:#ebe7df;--in:#faf9f6;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12110f;--card:#1d1b18;--tx:#f5f3ee;--mut:#a8a29e;--bd:#332f2b;--ac:#fb923c;--ok:#4ade80;--bar:#38342f;--in:#161411;--sh:none}}
+:root[data-theme="dark"]{--bg:#12110f;--card:#1d1b18;--tx:#f5f3ee;--mut:#a8a29e;--bd:#332f2b;--ac:#fb923c;--ok:#4ade80;--bar:#38342f;--in:#161411;--sh:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 90px}
+h1{font-size:1.5rem;margin:0;letter-spacing:-.02em}.sub{color:var(--mut);margin:2px 0 16px;font-size:.9rem}
+#stale{display:none;background:#fef3c7;color:#78350f;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:.88rem}
+.hero{background:linear-gradient(135deg,#1e1b4b 0%,#7c2d12 70%,#ea580c 120%);color:#fff;border-radius:22px;padding:20px;display:grid;gap:10px;box-shadow:0 14px 40px rgba(124,45,18,.25)}
+@media(min-width:700px){.hero{grid-template-columns:260px 1fr;align-items:center;padding:24px 28px}}
+.gw{position:relative;max-width:280px;margin:0 auto;width:100%}.gw svg{width:100%;display:block}
+.gc{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.big{font-size:2.9rem;font-weight:800;line-height:1;letter-spacing:-.04em}.gl{font-size:.75rem;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
+.st{display:flex;gap:10px;flex-wrap:wrap}.st span{font-size:.72rem;opacity:.85}.st div{flex:1;min-width:92px;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;font-size:.74rem;opacity:.95}.st b{display:block;font-size:1.2rem}
+.vd{background:rgba(255,255,255,.14);border-radius:14px;padding:11px 13px;font-size:.9rem;margin-top:2px}
+.grid{display:grid;gap:14px;margin-top:14px}@media(min-width:820px){.grid{grid-template-columns:1fr 1fr;align-items:start}.sticky{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}.grid>div>.card:last-child{margin-bottom:0}
+.card h2{font-size:1rem;margin:0 0 6px;display:flex;align-items:center;gap:9px}.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem;background:var(--bar)}
+label{display:block;font-size:.8rem;color:var(--mut);margin:11px 0 4px}
+input,select{width:100%;padding:11px 12px;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:11px;outline:0}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:.76rem;color:var(--mut);margin:7px 0 0}.hide{display:none}
+.mut{background:var(--in);border:1px dashed var(--bd);border-radius:12px;padding:2px 12px 12px;margin-top:10px}
+.b{margin:13px 0}.bt{display:flex;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:600}.bt small{font-weight:400;color:var(--mut)}
+.tr{height:9px;background:var(--bar);border-radius:6px;margin-top:5px;overflow:hidden}.tr i{display:block;height:100%;border-radius:6px;transition:width .4s}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.kl{font-size:.66rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.kv{font-size:1.1rem;font-weight:700}.rd{color:var(--ac)}.ks{font-size:.7rem;color:var(--mut);margin-top:3px}.pr{background:#a855f7}
+.me{background:linear-gradient(90deg,#f87171,#dc2626)}.is{background:#3b82f6}.lg{font-size:.72rem;color:var(--mut);display:flex;gap:12px;margin-bottom:2px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}td,th{padding:5px 4px;border-bottom:1px solid var(--bd);text-align:right}td:first-child,th:first-child{text-align:left}
+.foot{font-size:.76rem;color:var(--mut);margin-top:16px}a{color:var(--ac)}
+#pill{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:#1e1b4b;color:#fff;border-radius:16px;padding:10px 16px;display:none;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:.85rem}#pill.on{display:flex}#pill b{font-size:1.15rem}
+@media(min-width:820px){#pill.on{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>📊 La tua inflazione</h1>
+<p class="sub" id="src"></p>
+<div id="stale"></div>
+<section class="hero" id="hero">
+ <div class="gw"><svg viewBox="0 0 200 115"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14" stroke-linecap="round" pathLength="100"/><path id="ga" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#fdba74" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .5s"/><line id="gi" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="20" y="114" fill="#fff" opacity=".7" font-size="9" text-anchor="middle">0%</text><text x="180" y="114" fill="#fff" opacity=".7" font-size="9" text-anchor="middle">15%</text></svg>
+ <div class="gc"><div class="gl">Tu</div><div class="big" id="out">–</div></div></div>
+ <div><div class="st"><div>Spesa mensile<b id="sp">–</b></div><div>Rincaro al mese<b id="rm">–</b></div><div>Rincaro in un anno<b id="eur">–</b></div><div>Media Italia<b id="ist"></b><span id="diff"></span></div></div><div class="vd" id="verd"></div></div>
+</section>
+<div class="grid">
+<div>
+<div class="card"><h2><span class="ic">🏠</span>Casa</h2>
+<label for="casaTipo">Tipo di abitazione</label>
+<select id="casaTipo"><option value="affitto">Affitto</option><option value="mutuoF">Mutuo a tasso fisso</option><option value="mutuoV" selected>Mutuo a tasso variabile</option><option value="prop">Casa di proprietà senza mutuo</option></select>
+<label for="casa">Importo mensile: affitto o rata (€)</label><input id="casa" type="number" min="0" inputmode="decimal" value="900">
+<div class="mut" id="mut"><div class="row"><div><label for="dur">Durata residua (anni)</label><input id="dur" type="number" min="1" inputmode="decimal" value="30"></div><div id="tanw"><label for="tan">Tasso attuale TAN (%)</label><input id="tan" type="number" step="0.1" min="0" inputmode="decimal" value="3.5"></div></div><p class="hint" id="mh"></p></div>
+<div class="row"><div><label for="cond">Condominio, acqua, rifiuti (€)</label><input id="cond" type="number" min="0" inputmode="decimal" value="60"></div><div><label for="luce">Luce (€/mese)</label><input id="luce" type="number" min="0" inputmode="decimal" value="120"></div></div>
+<div class="row"><div><label for="gas">Gas (€/mese)</label><input id="gas" type="number" min="0" inputmode="decimal" value="180"></div><div><label for="contr">Contratti luce e gas</label><select id="contr"><option value="libero">Mercato libero variabile</option><option value="tutelato">Mercato tutelato</option><option value="fisso">Prezzo fisso</option></select></div></div>
+<p class="hint">Inserisci quanto paghi davvero: con pannelli solari e piano a induzione le bollette sono basse, e lo shock energetico pesa poco.</p></div>
+<div class="card"><h2><span class="ic">🚗</span>Mobilità</h2>
+<label for="mezzo">Mezzo principale</label>
+<select id="mezzo"><option value="benz">Auto a benzina</option><option value="dies" selected>Auto diesel</option><option value="gpl">Auto GPL o metano</option><option value="ibr">Auto ibrida</option><option value="elet">Auto elettrica</option><option value="nessuna">Nessuna auto (bici, piedi)</option></select>
+<div class="row"><div><label for="km">Km all’anno in auto</label><input id="km" type="number" min="0" inputmode="decimal" value="20000"></div><div><label for="fissi">Assicurazione, bollo, manutenzione (€ all’anno)</label><input id="fissi" type="number" min="0" inputmode="decimal" value="1500"></div></div>
+<label for="tp">Trasporto pubblico, treni, voli (€/mese)</label><input id="tp" type="number" min="0" inputmode="decimal" value="0"></div>
+<div class="card"><h2><span class="ic">🛒</span>Altre spese mensili (€)</h2><div class="row" id="oth"></div></div>
+</div>
+<div class="sticky">
+<div class="card"><h2><span class="ic">🔥</span>Dove senti di più l’inflazione</h2><p class="hint" style="margin:0 0 8px">Sono due cose diverse. Il rincaro è quanto è salito il prezzo di una voce. Il contributo è quel rincaro moltiplicato per quanto la voce pesa sulla tua spesa: la somma dei contributi dà il tuo tasso.</p>
+<div class="lg"><span>🟪 Prezzo (scala 0–60%)</span><span>🟥 Tuo contributo (scala 0–4%)</span></div><div class="hint" id="ex" style="margin:0 0 6px"></div><div id="bars"></div>
+<details><summary>Dati Istat usati</summary><div id="tbl"></div>
+<p class="hint" id="tn"></p></details>
+<details><summary>Come calcolo</summary>
+<p class="hint">Inflazione personale = somma dei tassi Istat di ogni tua voce, pesati sulla tua spesa mensile. Per ogni voce la spesa di un anno fa è la spesa di oggi divisa per (1 + rincaro), a parità di consumi: il rincaro in euro è la differenza, e i pesi sono quelli di un anno fa. Per la media italiana uso i pesi ufficiali Istat per divisione.<br><br><b>Mutuo variabile.</b> La rata è ricalcolata con la formula di ammortamento alla francese, R = D·i / (1 − (1+i)<sup>−N</sup>), con il tasso di oggi e con quello di 12 mesi fa (oggi meno la variazione dell’Euribor 3M). Il rincaro è il rapporto tra le due rate. Come regola a mente: aumento ≈ Δtasso × durata ÷ 2, perché gli interessi si pagano sul debito residuo, che scende fino a zero. Il mutuo non è nel paniere Istat: lo conto come costo reale per chi lo paga.<br><br>Il costo al km è una media fissa: benzina 0,11 €, diesel 0,09 €, GPL e metano 0,07 €, ibrida 0,07 €, elettrica 0,04 €.</p></details>
+</div></div></div>
+<p class="foot">Fonte: Istat, prezzi al consumo (NIC), <a id="sl" target="_blank" rel="noopener">comunicato Istat</a>; Euribor da Facile.it, Rankia e Idealista. Strumento indicativo, non consulenza finanziaria.</p>
+</main>
+<div id="pill"><span>La tua inflazione</span><b id="pv"></b></div>
+<script>
+/* ===== DATI ISTAT: unico blocco da aggiornare a ogni nuovo report ===== */
+var DATA={
+ label:"novembre 2026 (dati definitivi)",next:"2027-01-05",nextLabel:"5 gennaio 2027",
+ url:"https://www.istat.it/en/press-release/consumer-prices-november-2026/",
+ nic:5.4,
+ /* chiave, nome, peso NIC %, variazione tendenziale %, icona */
+ div:[["food","Alimentari",17.2256,2.8,"🛒"],["alc","Alcol e tabacco",2.9104,2.2,"🚬"],["abb","Abbigliamento",6.0192,0.8,"👕"],["mut","Mutuo",0,0,"🔑"],["abit","Affitto e spese di casa",5.99,3.8,"🏠"],["ene","Energia di casa (luce, gas)",6.01,39.3,"💡"],["arr","Arredi e manutenzione casa",6.7696,2.3,"🛋️"],["san","Sanità",8.1502,1.1,"💊"],["car","Carburante e ricarica",4.5,23.9,"⛽"],["tra","Altri trasporti",10.954,1.74,"🚌"],["com","Telefono e internet",2.8613,5.4,"📱"],["ric","Svago, sport, cultura",5.8992,1.7,"🎭"],["ist","Istruzione",0.9678,1.4,"🎓"],["rist","Ristoranti e alberghi",12.1827,2.3,"🍽️"],["fin","Servizi finanziari",2.6667,0.8,"🏦"],["var","Cura persona e altro",6.8933,2.7,"🧴"]],
+ en:{eleL:39.5,eleT:60.2,gasL:42.1,gasT:63.9,benz:14.9,gasolio:32.0},
+ svcAbit:4.2,svcTra:2.8,
+ eur:{now:2.843,ago:2.051,note:"Euribor 3M: 2,843% l’11 dic 2026 contro 2,051% a dic 2025"}
+};
+var $=function(i){return document.getElementById(i)},D=DATA,dv={};
+D.div.forEach(function(d){dv[d[0]]=d});
+var f=function(n,k){k=k==null?1:k;return n.toLocaleString("it-IT",{minimumFractionDigits:k,maximumFractionDigits:k})};
+var v=function(i){var x=parseFloat($(i).value);return isNaN(x)||x<0?0:x};
+var OTH=[["spesa","food","Spesa alimentare",650],["rist","rist","Ristoranti, bar, hotel",80],["ric","ric","Svago, sport, cultura",40],["abb","abb","Abbigliamento",30],["arr","arr","Arredi e casa",25],["san","san","Sanità",50],["com","com","Telefono e internet",40],["alc","alc","Alcol e tabacco",20],["ist","ist","Istruzione",0],["fin","fin","Altre assicurazioni",0],["var","var","Cura persona e altro",30]];
+$("oth").innerHTML=OTH.map(function(o){return "<div><label for=\"o_"+o[0]+"\">"+o[2]+"</label><input id=\"o_"+o[0]+"\" type=\"number\" min=\"0\" inputmode=\"decimal\" value=\""+o[3]+"\"></div>"}).join("");
+$("src").textContent="Dati Istat: "+D.label+". Prossimo aggiornamento Istat: "+D.nextLabel+".";
+$("ist").textContent="+"+f(D.nic)+"%";$("sl").href=D.url;
+$("tbl").innerHTML="<table><tr><th>Divisione</th><th>Peso</th><th>Var. annua</th></tr>"+D.div.map(function(d){return "<tr><td>"+d[4]+" "+d[1]+"</td><td>"+f(d[2])+"%</td><td>+"+f(d[3])+"%</td></tr>"}).join("")+"<tr><td>Elettricità: libero / tutelato</td><td></td><td>+"+f(D.en.eleL)+" / +"+f(D.en.eleT)+"%</td></tr><tr><td>Gas: libero / tutelato</td><td></td><td>+"+f(D.en.gasL)+" / +"+f(D.en.gasT)+"%</td></tr><tr><td>Benzina / gasolio</td><td></td><td>+"+f(D.en.benz)+" / +"+f(D.en.gasolio)+"%</td></tr><tr><td>Servizi abitazione (affitti, condominio)</td><td></td><td>+"+f(D.svcAbit)+"%</td></tr><tr><td>Servizi trasporti (manutenzione, assicurazione, biglietti)</td><td></td><td>+"+f(D.svcTra)+"%</td></tr></table>";
+$("tn").textContent="GPL e metano: l’Istat non li riporta nel comunicato, uso la media di benzina e gasolio. Pesi e tassi sono quelli del comunicato Istat di "+D.label+". Casa ed energia: l’Istat pubblica una divisione unica (peso 12%, +21,6%). L’ho divisa io, sottraendo ai beni energetici (+32,7%) i carburanti (4,5% del paniere): energia di casa circa 6% del paniere a +39,3%, resto della casa circa 6% a +3,8%. Il totale resta +21,6%, ma la divisione è una mia stima. Stesso metodo per i trasporti (+8,2%): carburanti circa 4,5% del paniere a +23,9% (media di benzina e gasolio), altri trasporti circa 11% a +1,7%. Il mutuo non è nel paniere Istat.";
+if(new Date()>=new Date(D.next+"T00:00:00")){$("stale").style.display="block";$("stale").textContent="⚠️ È uscito un nuovo report Istat dopo "+D.label+": questi dati potrebbero essere superati. Scrivi a Claude “aggiorna i dati Istat” per aggiornarli."}
+function mutuoRate(){var n=Math.max(v("dur"),1)*12,tan=v("tan")/100,d=(D.eur.now-D.eur.ago)/100;
+ var g=function(i){return i>0?i/(1-Math.pow(1+i,-n)):1/n};return (g(tan/12)/g(Math.max(tan-d,0)/12)-1)*100}
+var shown=0;
+var ORD=D.div.map(function(d){return [d[0],d[2]/100*d[3]]}).sort(function(a,b){return b[1]-a[1]}).map(function(x){return x[0]});
+function count(to){var from=shown,t0=performance.now();shown=to;(function s(t){var k=Math.min((t-t0)/400,1);$("out").textContent=f(from+(to-from)*k)+"%";if(k<1)requestAnimationFrame(s)})(t0)}
+function calc(){
+ var c=$("casaTipo").value,ct=$("contr").value,m=$("mezzo").value,E=D.en,it=[];
+ $("mut").classList.toggle("hide",c!=="mutuoF"&&c!=="mutuoV");$("tanw").classList.toggle("hide",c!=="mutuoV");
+ var mr=mutuoRate();
+ $("mh").textContent=c==="mutuoV"?"Con "+D.eur.note+", la tua rata sale di circa "+f(mr)+"% in un anno.":"Tasso fisso: la rata non cambia, quindi nessun rincaro.";
+ var add=function(d,a,t){if(a>0)it.push({d:d,a:a,t:t})};
+ add(c==="mutuoV"||c==="mutuoF"?"mut":"abit",v("casa"),c==="mutuoV"?mr:c==="mutuoF"?0:D.svcAbit);
+ add("abit",v("cond"),D.svcAbit);
+ var ele=ct==="fisso"?0:ct==="tutelato"?E.eleT:E.eleL,gas=ct==="fisso"?0:ct==="tutelato"?E.gasT:E.gasL;
+ add("ene",v("luce"),ele);add("ene",v("gas"),gas);
+ var cpk={benz:.11,dies:.09,gpl:.07,ibr:.07,elet:.04,nessuna:0}[m],ct2={benz:E.benz,dies:E.gasolio,gpl:(E.benz+E.gasolio)/2,ibr:E.benz,elet:ele,nessuna:0}[m];
+ add("car",v("km")/12*cpk,ct2);add("tra",v("fissi")/12,D.svcTra);add("tra",v("tp"),D.svcTra);
+ OTH.forEach(function(o){add(o[1],v("o_"+o[0]),dv[o[1]][3])});
+ var tot=it.reduce(function(s,x){return s+x.a},0);
+ if(!tot){$("verd").textContent="Inserisci almeno una spesa.";return}
+ var ag={};D.div.forEach(function(d){ag[d[0]]={k:d[0],n:d[1],i:d[4],a:0,a0:0,c:0,ci:d[2]/100*d[3],wi:d[2]}});
+ var tot0=0,inc=0;it.forEach(function(x){x.a0=x.a/(1+x.t/100);tot0+=x.a0;inc+=x.a-x.a0});var p=0;it.forEach(function(x){ag[x.d].a+=x.a;ag[x.d].a0+=x.a0;ag[x.d].c+=x.a0*x.t/tot0;p+=x.a0*x.t/tot0});
+ var d=p-D.nic;count(p);
+ $("pv").textContent=f(p)+"% (Istat "+f(D.nic)+"%)";
+ $("out").parentNode.parentNode.querySelector(".big").style.color=d>0.3?"#fdba74":d<-0.3?"#86efac":"#fff";
+ var E=function(n){return Math.round(n).toLocaleString("it-IT")+" €"};$("sp").textContent=E(tot);$("rm").textContent="+"+E(inc);$("eur").textContent="+"+E(inc*12);$("diff").textContent="tu "+(d>0?"+":"")+f(d)+" pt";
+ var mx=15,an=function(x){return Math.PI*(1-Math.min(x,mx)/mx)};
+ $("ga").setAttribute("stroke-dasharray",Math.min(p/mx*100,100)+" 100");
+ var a=an(D.nic);$("gi").setAttribute("x1",100+68*Math.cos(a));$("gi").setAttribute("y1",100-68*Math.sin(a));$("gi").setAttribute("x2",100+92*Math.cos(a));$("gi").setAttribute("y2",100-92*Math.sin(a));
+ var rows=Object.keys(ag).map(function(k){var r=ag[k];r.s=r.a/tot*100;r.df=r.c-r.ci;return r}).filter(function(r){return r.a>0});
+ var top=Object.keys(ag).map(function(k){return ag[k]}).filter(function(r){return r.a>0}).sort(function(x,y){return y.c/y.a0-x.c/x.a0||y.a-x.a}),m2=4;
+ $("bars").innerHTML=top.map(function(r){var t=r.c*tot0/r.a0,s=r.a/tot*100,pz=t===0?"prezzo bloccato":(r.k==="mut"?"rata ricalcolata con l’Euribor":"tasso Istat della voce");return "<div class=\"b\"><div class=\"bt\"><span>"+r.i+" "+r.n+"</span><small>"+Math.round(r.a).toLocaleString("it-IT")+" €/mese · "+f(s,0)+"% della tua spesa</small></div><div class=\"two\"><div><div class=\"kl\">Rincaro del prezzo</div><div class=\"kv\">"+(t===0?"0%":"+"+f(t)+"%")+"</div><div class=\"tr\"><i class=\"pr\" style=\"width:"+Math.min(Math.max(t/60*100,1),100)+"%\"></i></div><div class=\"ks\">"+pz+"</div></div><div><div class=\"kl\">Contributo alla tua inflazione</div><div class=\"kv rd\">"+f(r.c)+"%</div><div class=\"tr\"><i class=\"me\" style=\"width:"+Math.min(Math.max(r.c/m2*100,1),100)+"%\"></i></div><div class=\"ks\">su "+f(p)+"% di inflazione totale</div></div></div></div>"}).join("");
+ var hv=top.filter(function(r){return r.c>0}).map(function(r){return {r:r,t:r.c*tot0/r.a0}}).sort(function(x,y){return y.t-x.t})[0];
+ $("ex").textContent=hv?"Esempio: il prezzo di “"+hv.r.n+"” è salito del "+f(hv.t,0)+"%, ma pesa il "+f(hv.r.a/tot*100,0)+"% della tua spesa: per questo pesa "+f(hv.r.c)+"% sulla tua inflazione, non "+f(hv.t,0)+"%.":"";
+
+ var ex=rows.slice().sort(function(x,y){return y.df-x.df})[0],pr=rows.slice().sort(function(x,y){return x.df-y.df})[0];
+ D.div.forEach(function(q){if(!ag[q[0]].a&&ag[q[0]].ci-0>0&&-ag[q[0]].ci<pr.df)pr=ag[q[0]]});
+ var msg=d<-1?"Sei molto più protetto della media. ":d<-0.3?"Senti l’inflazione meno della media. ":d<=0.3?"Sei in linea con l’inflazione ufficiale. ":"Sei più esposto della media. ";
+ if(ex&&ex.df>0.15)msg+="Ti espone: "+ex.i+" "+ex.n+" ("+(ex.df>0?"+":"")+f(ex.df)+" pt). ";
+ if(pr&&(pr.a?pr.df:-pr.ci)<-0.15)msg+="Ti protegge: "+pr.i+" "+pr.n+" ("+f(pr.a?pr.df:-pr.ci)+" pt).";
+ $("verd").textContent=msg;
+}
+document.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",calc);e.addEventListener("change",calc)});
+calc();
+if("IntersectionObserver" in window)new IntersectionObserver(function(e){$("pill").classList.toggle("on",!e[0].isIntersecting)}).observe($("hero"));
+</script>
+</body>
+</html>
