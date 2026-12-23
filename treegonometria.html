@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treegonometria</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 16px;
+    background: #12284a;
+    color: #f4f7fb;
+    font-family: Georgia, serif;
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: 1.8rem;
+  }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+  }
+  .pannello {
+    flex: 1 1 320px;
+    max-width: 420px;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px 24px;
+    border-radius: 10px;
+  }
+  .controlli {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+  input {
+    width: 74px;
+    font: inherit;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: none;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px 12px;
+    margin: 0 0 16px;
+    align-items: baseline;
+  }
+  dd {
+    margin: 0;
+    font-weight: bold;
+    color: #ffd666;
+    text-align: right;
+  }
+  dd.f {
+    font-weight: normal;
+    color: #f4f7fb;
+  }
+  .nota {
+    margin: 0;
+    opacity: 0.85;
+  }
+  footer {
+    margin-top: 20px;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+<h1>Treegonometria</h1>
+
+<main class="layout">
+  <canvas id="c" width="500" height="600" role="img" aria-label="Albero di Natale decorato"></canvas>
+
+  <section class="pannello">
+    <div class="controlli">
+      <label>Altezza (cm)<input id="h" type="number" value="180" min="30" max="1000"></label>
+      <label>Diametro base (cm)<input id="d" type="number" value="100" min="20" max="600"></label>
+    </div>
+
+    <dl>
+      <dt>Palline</dt><dd class="f">√17 / 20 × H =</dd><dd id="palline"></dd>
+      <dt>Fili argentati</dt><dd class="f">13π / 8 × H =</dd><dd id="festoni"></dd>
+      <dt>Luci</dt><dd class="f">π × H =</dd><dd id="luci"></dd>
+      <dt>Altezza del puntale</dt><dd class="f">H / 10 =</dd><dd id="puntale"></dd>
+    </dl>
+
+    <p class="nota"><small>H = altezza dell’albero (il diametro serve solo per il disegno)</small></p>
+  </section>
+</main>
+
+<footer><small>Credit: Andrea Palladino. Original equation: Nicole Wrightham and Alex Craig</small></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const ctx = $('c').getContext('2d');
+
+function cerchio(x, y, r, colore) {
+  ctx.fillStyle = colore;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
+  ctx.fill();
+}
+
+function disegna() {
+  const H = Number($('h').value), D = Number($('d').value);
+  if (!(H > 0 && D > 0)) return;
+
+  // Formule della treegonometria
+  const palline = Math.round(Math.sqrt(17) / 20 * H);
+  const festoni = 13 * Math.PI / 8 * H;
+  const luci = Math.PI * H;
+  const puntale = H / 10;
+
+  $('palline').textContent = palline;
+  $('festoni').textContent = (festoni / 100).toFixed(1) + ' m';
+  $('luci').textContent = (luci / 100).toFixed(1) + ' m';
+  $('puntale').textContent = puntale.toFixed(0) + ' cm';
+
+  // Scala: l'albero mantiene le proporzioni inserite
+  const s = Math.min(480 / H, 440 / D);
+  const h = H * s, w = D * s;
+  const cima = 580 - h, cx = 250;
+  const mezza = t => w / 2 * t; // semilarghezza, t da 0 (cima) a 1 (base)
+
+  ctx.clearRect(0, 0, 500, 600);
+
+  ctx.fillStyle = '#7a4b2a';
+  ctx.fillRect(cx - w * .06, 575, w * .12, 25);
+
+  ctx.fillStyle = '#1f7a4d';
+  ctx.beginPath();
+  ctx.moveTo(cx, cima);
+  ctx.lineTo(cx + w / 2, 580);
+  ctx.lineTo(cx - w / 2, 580);
+  ctx.fill();
+
+  // Fili argentati: archi a diverse altezze
+  ctx.strokeStyle = '#d9e2ec';
+  ctx.lineWidth = 4;
+  for (const t of [.3, .52, .74]) {
+    ctx.beginPath();
+    ctx.moveTo(cx - mezza(t), cima + h * t);
+    ctx.quadraticCurveTo(cx, cima + h * (t + .18), cx + mezza(t), cima + h * t);
+    ctx.stroke();
+  }
+
+  // Palline: distribuite in modo uniforme con l'angolo aureo
+  const colori = ['#e63946', '#ffb703', '#4cc9f0', '#f472b6'];
+  for (let i = 0; i < palline; i++) {
+    const t = Math.sqrt((i + .5) / palline) * .84 + .12;
+    const u = (i * .618034) % 1 * 2 - 1;
+    cerchio(cx + u * mezza(t) * .88, cima + h * t,
+            Math.max(3, Math.min(9, 60 / Math.sqrt(palline))), colori[i % 4]);
+  }
+
+  // Luci: una spirale di puntini
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60 * .9 + .08;
+    cerchio(cx + Math.sin(i * .5) * mezza(t) * .93, cima + h * t, 2.5, '#fff3b0');
+  }
+
+  // Puntale a stella, alto un decimo dell'albero
+  const R = puntale * s / 2;
+  ctx.fillStyle = '#ffd666';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const r = i % 2 ? R * .45 : R;
+    ctx.lineTo(cx + r * Math.cos(a), cima + r * Math.sin(a));
+  }
+  ctx.fill();
+}
+
+$('h').addEventListener('input', disegna);
+$('d').addEventListener('input', disegna);
+disegna();
+</script>
+</body>
+</html>
